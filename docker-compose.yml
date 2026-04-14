@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    container_name: petropol_app
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/petropol?schema=public
+    depends_on:
+      - db
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: petropol_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: petropol
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: petropol_nginx
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:
