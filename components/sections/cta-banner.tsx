@@ -17,7 +17,7 @@ export function CtaBanner() {
           />
           <div className="relative z-10">
             <p className="text-sm uppercase tracking-widest text-cyan-200">Скорость + контроль</p>
-            <h2 className="mt-2 text-3xl font-bold md:text-4xl">Получите расчет перевозки за 30 минут</h2>
+            <h2 className="mt-2 text-3xl font-bold md:text-4xl">Получите расчет перевозки за 15 минут</h2>
             <p className="mt-3 max-w-2xl text-slate-100">
               Закрепим менеджера, предложим оптимальный маршрут и прозрачный тариф под вашу задачу.
             </p>

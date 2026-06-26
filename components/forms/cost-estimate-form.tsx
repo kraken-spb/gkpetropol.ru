@@ -31,7 +31,7 @@ export function CostEstimateForm() {
   const onSubmit = async (values: LeadInput) => {
     try {
       await submitLead(values);
-      setMessage("Расчет отправим на email или в мессенджер в течение 30 минут.");
+      setMessage("Расчет отправим на email или в мессенджер в течение 15 минут.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Ошибка отправки");
     }

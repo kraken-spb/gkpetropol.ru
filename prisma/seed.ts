@@ -70,7 +70,7 @@ async function main() {
   await prisma.fAQ.deleteMany();
   await prisma.fAQ.createMany({
     data: [
-      { question: "Сколько времени занимает расчет ставки?", answer: "Базовый расчет отправляем в течение 30 минут в рабочее время.", sortOrder: 10, isPublished: true },
+      { question: "Сколько времени занимает расчет ставки?", answer: "Базовый расчет отправляем в течение 15 минут в рабочее время.", sortOrder: 10, isPublished: true },
       { question: "Работаете ли вы по договору и с НДС?", answer: "Да, работаем официально, предоставляем закрывающие документы.", sortOrder: 20, isPublished: true },
       { question: "Можно ли отслеживать рейс?", answer: "Да, предоставляем статус рейса и контрольные точки по согласованному регламенту.", sortOrder: 30, isPublished: true }
     ]
