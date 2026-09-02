@@ -29,6 +29,18 @@ export function SiteFooter() {
               Согласие на обработку персональных данных
             </Link>
           </div>
+          <h3 className="mt-5 text-lg font-semibold">Разделы</h3>
+          <div className="mt-2 grid gap-2 text-sm text-slate-300">
+            <Link href="/regions" className="hover:text-white">
+              Перевозки по регионам
+            </Link>
+            <Link href="/cargo" className="hover:text-white">
+              Перевозки по типам грузов
+            </Link>
+            <Link href="/blog" className="hover:text-white">
+              Блог о логистике
+            </Link>
+          </div>
           <h3 className="mt-5 text-lg font-semibold">Вакансии</h3>
           <div className="mt-2 grid gap-2 text-sm text-slate-300">
             {siteConfig.careerLinks.map((item) => (
