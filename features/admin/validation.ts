@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+function isImageReference(value: string) {
+  if (!value) {
+    return true;
+  }
+
+  if (value.startsWith("/")) {
+    return true;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export const adminLoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8)
@@ -36,7 +53,11 @@ export const caseUpsertSchema = z.object({
   route: z.string().min(2),
   cargoType: z.string().min(2),
   result: z.string().min(2),
-  image: z.string().url().optional().or(z.literal("")),
+  image: z
+    .string()
+    .trim()
+    .refine(isImageReference, "Image must be an absolute URL or a local path")
+    .optional(),
   isPublished: z.boolean()
 });
 

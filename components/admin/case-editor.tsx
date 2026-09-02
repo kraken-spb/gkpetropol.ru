@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Case } from "@prisma/client";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,11 +50,15 @@ function mapCaseToForm(item: Case): CaseFormState {
 }
 
 export function CaseEditor({ items }: CaseEditorProps) {
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const [form, setForm] = useState<CaseFormState>(initialForm);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const selectedCase = useMemo(() => items.find((item) => item.id === selectedId) ?? null, [items, selectedId]);
+  const selectedCase = useMemo(
+    () => items.find((item) => item.id === selectedId) ?? null,
+    [items, selectedId]
+  );
 
   const onSelectCase = (item: Case) => {
     setSelectedId(item.id);
@@ -77,63 +82,119 @@ export function CaseEditor({ items }: CaseEditorProps) {
     });
 
     if (!response.ok) {
-      const payload = await response.json().catch(() => ({ message: "Save error" }));
-      setMessage(payload.message ?? "Save error");
+      const payload = await response
+        .json()
+        .catch(() => ({ message: "Ошибка сохранения" }));
+      setMessage(payload.message ?? "Ошибка сохранения");
       return;
     }
 
-    setMessage("Saved. Refresh the page to see updated list.");
+    setMessage("Сохранено. Список обновлен.");
+    router.refresh();
   };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <form className="grid gap-3 rounded-lg border bg-white p-4" onSubmit={onSubmit}>
+      <form
+        className="grid gap-3 rounded-lg border bg-white p-4"
+        onSubmit={onSubmit}
+      >
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold">{selectedCase ? "Edit case" : "New case"}</h3>
+          <h3 className="text-lg font-semibold">
+            {selectedCase ? "Редактировать кейс" : "Новый кейс"}
+          </h3>
           {selectedCase ? (
             <Button type="button" variant="outline" onClick={onCreateNew}>
-              Create new
+              Создать новый
             </Button>
           ) : null}
         </div>
         <div>
           <Label htmlFor="case-slug">Slug</Label>
-          <Input id="case-slug" value={form.slug} onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value }))} />
+          <Input
+            id="case-slug"
+            value={form.slug}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, slug: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-title">Title</Label>
-          <Input id="case-title" value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} />
+          <Label htmlFor="case-title">Заголовок</Label>
+          <Input
+            id="case-title"
+            value={form.title}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, title: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-route">Route</Label>
-          <Input id="case-route" value={form.route} onChange={(e) => setForm((prev) => ({ ...prev, route: e.target.value }))} />
+          <Label htmlFor="case-route">Маршрут</Label>
+          <Input
+            id="case-route"
+            value={form.route}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, route: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-cargo-type">Cargo type</Label>
-          <Input id="case-cargo-type" value={form.cargoType} onChange={(e) => setForm((prev) => ({ ...prev, cargoType: e.target.value }))} />
+          <Label htmlFor="case-cargo-type">Тип груза</Label>
+          <Input
+            id="case-cargo-type"
+            value={form.cargoType}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, cargoType: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-description">Description</Label>
-          <Textarea id="case-description" value={form.description} onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))} />
+          <Label htmlFor="case-description">Описание</Label>
+          <Textarea
+            id="case-description"
+            value={form.description}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, description: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-result">Result</Label>
-          <Textarea id="case-result" value={form.result} onChange={(e) => setForm((prev) => ({ ...prev, result: e.target.value }))} />
+          <Label htmlFor="case-result">Результат</Label>
+          <Textarea
+            id="case-result"
+            value={form.result}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, result: e.target.value }))
+            }
+          />
         </div>
         <div>
-          <Label htmlFor="case-image">Image URL</Label>
-          <Input id="case-image" value={form.image} onChange={(e) => setForm((prev) => ({ ...prev, image: e.target.value }))} />
+          <Label htmlFor="case-image">Изображение</Label>
+          <Input
+            id="case-image"
+            placeholder="/images/cases/example.png или https://..."
+            value={form.image}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, image: e.target.value }))
+            }
+          />
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isPublished} onChange={(e) => setForm((prev) => ({ ...prev, isPublished: e.target.checked }))} />
-          Published
+          <Checkbox
+            checked={form.isPublished}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, isPublished: e.target.checked }))
+            }
+          />
+          Опубликовано
         </label>
-        <Button type="submit">Save</Button>
+        <Button type="submit">Сохранить</Button>
         {message ? <p className="text-sm text-slate-700">{message}</p> : null}
       </form>
 
       <div className="rounded-lg border bg-white p-4">
-        <h3 className="text-lg font-semibold">Cases list</h3>
+        <h3 className="text-lg font-semibold">Список кейсов</h3>
         <ul className="mt-3 space-y-2 text-sm text-slate-700">
           {items.map((item) => (
             <li key={item.id} className="rounded border px-3 py-2">
@@ -141,10 +202,16 @@ export function CaseEditor({ items }: CaseEditorProps) {
                 <div>
                   <p className="font-medium">{item.title}</p>
                   <p className="text-xs text-slate-500">/{item.slug}</p>
-                  <p className="text-xs text-slate-500">{item.isPublished ? "published" : "draft"}</p>
+                  <p className="text-xs text-slate-500">
+                    {item.isPublished ? "опубликовано" : "черновик"}
+                  </p>
                 </div>
-                <Button type="button" variant="outline" onClick={() => onSelectCase(item)}>
-                  Edit
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onSelectCase(item)}
+                >
+                  Изменить
                 </Button>
               </div>
             </li>

@@ -8,14 +8,19 @@ export function generateStaticParams() {
   return Object.keys(blogPosts).map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const post = blogPosts[slug as BlogSlug];
 
   if (!post) {
     return buildMetadata({
       title: "Блог о логистике",
-      description: "Статьи о грузоперевозках и управлении логистикой.",
+      description:
+        "Практические материалы о грузоперевозках и управлении логистикой.",
       path: `/blog/${slug}`
     });
   }
@@ -27,7 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogPostPage({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const post = blogPosts[slug as BlogSlug];
 
@@ -37,17 +46,26 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <Breadcrumbs items={[{ href: "/blog", label: "Блог" }, { href: `/blog/${post.slug}`, label: post.title }]} />
-      <article className="container prose max-w-none py-10 prose-slate">
-        <h1>{post.title}</h1>
-        <p>{post.intro}</p>
-        {post.sections.map((section) => (
-          <section key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.text}</p>
-          </section>
-        ))}
-      </article>
+      <Breadcrumbs
+        items={[
+          { href: "/blog", label: "Блог" },
+          { href: `/blog/${post.slug}`, label: post.title }
+        ]}
+      />
+      <section className="container pb-20 pt-8">
+        <article className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm backdrop-blur md:p-10">
+          <div className="prose prose-slate max-w-none">
+            <h1>{post.title}</h1>
+            <p>{post.intro}</p>
+            {post.sections.map((section) => (
+              <section key={section.title}>
+                <h2>{section.title}</h2>
+                <p>{section.text}</p>
+              </section>
+            ))}
+          </div>
+        </article>
+      </section>
     </>
   );
 }

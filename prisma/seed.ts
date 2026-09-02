@@ -2,6 +2,8 @@
 
 import { PrismaClient } from "@prisma/client";
 
+import { seedFaqAndCases } from "./seed-faq-cases";
+
 const prisma = new PrismaClient();
 
 function hashPassword(password: string) {
@@ -19,13 +21,21 @@ async function main() {
   await prisma.adminUser.upsert({
     where: { email: adminEmail },
     update: { passwordHash: hashPassword(adminPassword), role: "OWNER" },
-    create: { email: adminEmail, passwordHash: hashPassword(adminPassword), role: "OWNER" }
+    create: {
+      email: adminEmail,
+      passwordHash: hashPassword(adminPassword),
+      role: "OWNER"
+    }
   });
 
   await prisma.clientUser.upsert({
     where: { email: clientEmail },
     update: { passwordHash: hashPassword(clientPassword), name: "Клиент" },
-    create: { email: clientEmail, passwordHash: hashPassword(clientPassword), name: "Клиент" }
+    create: {
+      email: clientEmail,
+      passwordHash: hashPassword(clientPassword),
+      name: "Клиент"
+    }
   });
 
   const services = [
@@ -33,28 +43,32 @@ async function main() {
       slug: "freight",
       title: "Полные грузоперевозки (FTL)",
       shortDescription: "Выделенный транспорт под ваш маршрут.",
-      fullDescription: "Подбираем оптимальный тип транспорта, фиксируем SLA и сопровождаем рейс от погрузки до выгрузки.",
+      fullDescription:
+        "Подбираем оптимальный тип транспорта, фиксируем SLA и сопровождаем рейс от погрузки до выгрузки.",
       isPublished: true
     },
     {
       slug: "partial-load",
       title: "Сборные грузы (LTL)",
       shortDescription: "Экономичная перевозка небольших партий.",
-      fullDescription: "Консолидируем отправки, контролируем сроки и прозрачность тарифа для регулярных и разовых поставок.",
+      fullDescription:
+        "Консолидируем отправки, контролируем сроки и прозрачность тарифа для регулярных и разовых поставок.",
       isPublished: true
     },
     {
       slug: "refrigerated",
       title: "Рефрижераторные перевозки",
       shortDescription: "Температурный контроль по всей цепочке.",
-      fullDescription: "Обеспечиваем перевозку скоропортящихся и фармацевтических грузов с онлайн-контролем температурных режимов.",
+      fullDescription:
+        "Обеспечиваем перевозку скоропортящихся и фармацевтических грузов с онлайн-контролем температурных режимов.",
       isPublished: true
     },
     {
       slug: "multimodal",
       title: "Мультимодальная логистика",
       shortDescription: "Комбинируем авто, ж/д и морские линии.",
-      fullDescription: "Проектируем комбинированные маршруты под стоимость, срок и специфику груза.",
+      fullDescription:
+        "Проектируем комбинированные маршруты под стоимость, срок и специфику груза.",
       isPublished: true
     }
   ];
@@ -62,19 +76,20 @@ async function main() {
   for (const service of services) {
     await prisma.service.upsert({
       where: { slug: service.slug },
-      create: { ...service, seoTitle: service.title, seoDescription: service.shortDescription },
-      update: { ...service, seoTitle: service.title, seoDescription: service.shortDescription }
+      create: {
+        ...service,
+        seoTitle: service.title,
+        seoDescription: service.shortDescription
+      },
+      update: {
+        ...service,
+        seoTitle: service.title,
+        seoDescription: service.shortDescription
+      }
     });
   }
 
-  await prisma.fAQ.deleteMany();
-  await prisma.fAQ.createMany({
-    data: [
-      { question: "Сколько времени занимает расчет ставки?", answer: "Базовый расчет отправляем в течение 15 минут в рабочее время.", sortOrder: 10, isPublished: true },
-      { question: "Работаете ли вы по договору и с НДС?", answer: "Да, работаем официально, предоставляем закрывающие документы.", sortOrder: 20, isPublished: true },
-      { question: "Можно ли отслеживать рейс?", answer: "Да, предоставляем статус рейса и контрольные точки по согласованному регламенту.", sortOrder: 30, isPublished: true }
-    ]
-  });
+  await seedFaqAndCases(prisma);
 
   await prisma.review.deleteMany();
   await prisma.review.createMany({
@@ -96,35 +111,21 @@ async function main() {
     ]
   });
 
-  await prisma.case.deleteMany();
-  await prisma.case.createMany({
-    data: [
-      {
-        slug: "spb-kazan-equipment",
-        title: "Перевозка промышленного оборудования Санкт-Петербург — Казань",
-        description: "Организовали доставку 24 тонн оборудования в сжатые сроки.",
-        route: "Санкт-Петербург -> Казань",
-        cargoType: "Промышленное оборудование",
-        result: "Срок сокращен на 18%, без простоев на погрузке.",
-        image: "/cases/equipment.jpg",
-        isPublished: true
-      }
-    ]
-  });
-
   await prisma.page.upsert({
     where: { slug: "privacy-policy" },
     create: {
       slug: "privacy-policy",
       title: "Политика обработки персональных данных",
-      content: "Шаблон политики. Перед публикацией согласуйте документ с юристом.",
+      content:
+        "Шаблон политики. Перед публикацией согласуйте документ с юристом.",
       isPublished: true,
       seoTitle: "Политика обработки персональных данных",
       seoDescription: "Правила обработки и защиты персональных данных."
     },
     update: {
       title: "Политика обработки персональных данных",
-      content: "Шаблон политики. Перед публикацией согласуйте документ с юристом.",
+      content:
+        "Шаблон политики. Перед публикацией согласуйте документ с юристом.",
       isPublished: true,
       seoTitle: "Политика обработки персональных данных",
       seoDescription: "Правила обработки и защиты персональных данных."
@@ -136,14 +137,16 @@ async function main() {
     create: {
       slug: "personal-data-consent",
       title: "Согласие на обработку персональных данных",
-      content: "Шаблон согласия. Перед публикацией согласуйте документ с юристом.",
+      content:
+        "Шаблон согласия. Перед публикацией согласуйте документ с юристом.",
       isPublished: true,
       seoTitle: "Согласие на обработку персональных данных",
       seoDescription: "Форма согласия субъекта персональных данных."
     },
     update: {
       title: "Согласие на обработку персональных данных",
-      content: "Шаблон согласия. Перед публикацией согласуйте документ с юристом.",
+      content:
+        "Шаблон согласия. Перед публикацией согласуйте документ с юристом.",
       isPublished: true,
       seoTitle: "Согласие на обработку персональных данных",
       seoDescription: "Форма согласия субъекта персональных данных."
@@ -151,13 +154,19 @@ async function main() {
   });
 
   const siteSettings = [
-    { key: "company_legal_name", value: "ООО \"ГК Петрополь\"" },
+    { key: "company_legal_name", value: 'ООО "ГК Петрополь"' },
     { key: "company_inn", value: "7806590492" },
     { key: "company_ogrn", value: "1217800132857" },
     { key: "contact_phone", value: "+7 (969) 222-43-33" },
     { key: "contact_email", value: "marketing@gkpetropol.ru" },
-    { key: "contact_address", value: "г. Санкт-Петербург, аллея Евгения Шварца, д. 8, корп. 1" },
-    { key: "contact_work_hours", value: "Пн-Пт: 08:00 - 20:00, Сб-Вс: 10:00 - 18:00" }
+    {
+      key: "contact_address",
+      value: "г. Санкт-Петербург, аллея Евгения Шварца, д. 8, корп. 1"
+    },
+    {
+      key: "contact_work_hours",
+      value: "Пн-Пт: 08:00 - 20:00, Сб-Вс: 10:00 - 18:00"
+    }
   ];
 
   for (const setting of siteSettings) {
