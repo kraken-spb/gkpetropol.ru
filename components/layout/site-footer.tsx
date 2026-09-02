@@ -31,6 +31,9 @@ export function SiteFooter() {
           </div>
           <h3 className="mt-5 text-lg font-semibold">Разделы</h3>
           <div className="mt-2 grid gap-2 text-sm text-slate-300">
+            <Link href="/routes" className="hover:text-white">
+              Популярные направления
+            </Link>
             <Link href="/regions" className="hover:text-white">
               Перевозки по регионам
             </Link>

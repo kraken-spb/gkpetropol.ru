@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { blogPosts, cargoLandings, regionLandings } from "@/lib/seo-landings";
+import { blogPosts, cargoLandings, regionLandings, routeLandings } from "@/lib/seo-landings";
 import { siteConfig } from "@/lib/site-config";
 
 const pages = [
@@ -14,6 +14,7 @@ const pages = [
   "/cases",
   "/reviews",
   "/faq",
+  "/routes",
   "/regions",
   "/cargo",
   "/blog",
@@ -24,6 +25,7 @@ const pages = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const landingPages = [
+    ...Object.keys(routeLandings).map((slug) => `/routes/${slug}`),
     ...Object.keys(regionLandings).map((slug) => `/regions/${slug}`),
     ...Object.keys(cargoLandings).map((slug) => `/cargo/${slug}`),
     ...Object.keys(blogPosts).map((slug) => `/blog/${slug}`)

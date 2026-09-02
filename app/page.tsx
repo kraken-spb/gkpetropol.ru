@@ -243,6 +243,9 @@ export default async function HomePage() {
               </Badge>
             ))}
           </div>
+          <Link href="/routes" className="relative z-10 mt-5 inline-flex text-sm font-semibold text-cyan-700 hover:underline">
+            Смотреть популярные маршруты
+          </Link>
         </div>
       </SectionShell>
 
